@@ -3,7 +3,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 
-
+import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -37,6 +37,15 @@ public class Ventana extends JFrame{
         add(new JScrollPane(lienzo), BorderLayout.CENTER);
 
         JPanel controles = new JPanel();
+
+        for(String name : new String[]{"A", "B"}) {
+            JButton btnClonar = new JButton("Clonar" + name);
+            btnClonar.addActionListener(e -> {
+                pista.clonar(name);
+            });
+            controles.add(btnClonar);
+
+        }
         controles.add(estado);
         // FRAME -> controles
         add(controles, BorderLayout.SOUTH);
@@ -44,6 +53,14 @@ public class Ventana extends JFrame{
 
         refresco.addActionListener(e -> {
             Pista.Vista vista = pista.vista();
+
+            int altura = Math.max(300, 45+vista.corredores().size()*ALTO);
+
+            if(lienzo.getPreferredSize().height != altura) {
+                lienzo.setPreferredSize(new Dimension(IZQ + pista.meta() + 65, altura));
+                lienzo.revalidate();
+            }
+            
             lienzo.repaint();
 
             if(vista.ganador()!= null) {
