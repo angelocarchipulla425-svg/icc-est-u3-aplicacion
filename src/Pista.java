@@ -10,7 +10,7 @@ public class Pista {
     private final List<Corredor> corredores;
 
     private String ganador;
-    private Boolean iniciada;
+    private boolean iniciada;
 
     public Pista(int meta){
         this.meta = meta;
