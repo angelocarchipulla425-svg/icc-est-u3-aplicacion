@@ -1,58 +1,61 @@
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
-//Controlador de hilos
+// Controlador de hilos
 public class Pista {
     public static final int LADO = 28;
 
     private final int meta;
     private final List<Corredor> corredores;
+    private final HashSet<HiloCorredor> procesos;
 
     private String ganador;
     private boolean iniciada;
-
     private int secuencia;
+    
+    // Alterna entre Azul/Amarillo (true) y Rojo/Verde (false) al reiniciar
+    private boolean primary = true;
 
-
-    public Pista(int meta){
+    public Pista(int meta) {
         this.meta = meta;
         corredores = new ArrayList<>();
+        procesos = new HashSet<>();
     }
     
-    public int meta(){
+    public int meta() {
         return meta;
     }
 
     public synchronized void agregar(Corredor c) {
-        if(iniciada) {
+        if (iniciada) {
             throw new IllegalStateException("Carrera iniciada");
         }
         corredores.add(c);
     }
 
-    public synchronized void iniciar(){
-        if(iniciada) {
+    public synchronized void iniciar() {
+        if (iniciada) {
             return;
         }
 
         iniciada = true;
         for (Corredor c : corredores) {
-            new HiloCorredor(this, c).start();
+            HiloCorredor hilo = new HiloCorredor(this, c);
+            hilo.start();
+            procesos.add(hilo);
         }
-
     }
 
     public synchronized boolean avanzar(Corredor c) {
-        if(ganador != null){
+        if (ganador != null) {
             return false;
         }
 
-        // ve cual es el número menor de ambos(asegura que agarre siempre el 72, ya que
-        // un número randomico puede pasarse de 72)
         c.x = Math.min(meta - LADO, c.x + c.paso());
 
-        if(c.x + LADO >= meta){
+        if (c.x + LADO >= meta) {
             ganador = c.nombre;
         }
         return ganador == null;
@@ -62,34 +65,60 @@ public class Pista {
         return c.pausa();
     }
 
+    public record Estado(String nombre, int x, Color color) {}
 
-    public record Estado(String nombre, int x, Color color) {
+    public record Vista(List<Estado> corredores, String ganador) {}
 
+    public synchronized Vista vista() {
+        return new Vista(
+            corredores.stream().map(c -> new Estado(c.nombre, c.x, c.color)).toList(), 
+            ganador
+        );
     }
 
-    public record Vista(List<Estado> corredores, String ganador){
-
-    }
-
-    public synchronized Vista vista(){
-        return new Vista(corredores.stream().map(c -> new Estado(c.nombre, c.x, c.color)).toList(), ganador);
-    }
-
-    public synchronized void clonar(String nombre){
-        if(!iniciada || ganador != null){
+    public synchronized void clonar(String nombre) {
+        if (!iniciada || ganador != null) {
             return;
         }
         for (Corredor c : corredores) {
-            // Clonado la instancia de un corredor (info que está dentro del hilo)
-            if(c.nombre.equals(nombre)){
+            if (c.nombre.equals(nombre)) {
                 Corredor clone = c.copiar(nombre + " - " + (++secuencia));
                 corredores.add(clone);
 
-                // Nuevo hilo con la info del corredor clonado 
-                new HiloCorredor(this, clone).start();
-
+                // Solo arrancamos un hilo para el nuevo clon
+                HiloCorredor hilo = new HiloCorredor(this, clone);
+                hilo.start();
+                procesos.add(hilo);
                 return;
             }
+        }
+    }
+
+    public synchronized void reiniciar() {
+        ganador = null;
+        iniciada = false;
+        secuencia = 0;
+
+        for (HiloCorredor proceso : procesos) {
+            proceso.interrupt();
+        }
+        procesos.clear();
+        corredores.clear();
+
+        Color colorA = primary ? Color.BLUE : Color.RED;
+        Color colorB = primary ? Color.YELLOW : Color.GREEN;
+
+        corredores.add(new Corredor("A", 0, colorA));
+        corredores.add(new Corredor("B", 0, colorB));
+        
+        primary = !primary;
+
+        iniciar();
+    }
+
+    public synchronized void acelerar(String nombre) {
+        for (Corredor corredor : corredores) {
+            corredor.acelerar(ganador == null && corredor.nombre.equals(nombre));
         }
     }
 }
