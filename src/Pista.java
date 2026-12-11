@@ -14,6 +14,8 @@ public class Pista {
     private String ganador;
     private boolean iniciada;
     private int secuencia;
+
+    private boolean acelerarTodos = false;
     
     // Alterna entre Azul/Amarillo (true) y Rojo/Verde (false) al reiniciar
     private boolean primary = true;
@@ -83,6 +85,7 @@ public class Pista {
         for (Corredor c : corredores) {
             if (c.nombre.equals(nombre)) {
                 Corredor clone = c.copiar(nombre + " - " + (++secuencia));
+                clone.acelerar(acelerarTodos);
                 corredores.add(clone);
 
                 // Solo arrancamos un hilo para el nuevo clon
@@ -98,6 +101,7 @@ public class Pista {
         ganador = null;
         iniciada = false;
         secuencia = 0;
+        acelerarTodos = false;
 
         for (HiloCorredor proceso : procesos) {
             proceso.interrupt();
@@ -118,7 +122,18 @@ public class Pista {
 
     public synchronized void acelerar(String nombre) {
         for (Corredor corredor : corredores) {
-            corredor.acelerar(ganador == null && corredor.nombre.equals(nombre));
+            boolean debeAcelerar = ganador == null && (acelerarTodos || corredor.nombre.equals(nombre));
+            corredor.acelerar(debeAcelerar);
         }
     }
+
+
+    public synchronized boolean alternarAcelerarTodos() {
+        acelerarTodos = !acelerarTodos;
+        for (Corredor corredor : corredores) {
+            corredor.acelerar(ganador == null && acelerarTodos);
+        }
+        return acelerarTodos;
+    }
+
 }

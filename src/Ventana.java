@@ -96,6 +96,13 @@ public class Ventana extends JFrame {
             refresco.restart();
             lienzo.repaint();
         });
+
+        JButton btnAcelerarTodos = new JButton("Acelerar todos");
+        btnAcelerarTodos.addActionListener(e -> {
+            boolean activo = pista.alternarAcelerarTodos();
+            btnAcelerarTodos.setText(activo ? "Velocidad normal" : "Acelerar todos");
+        });
+        controles.add(btnAcelerarTodos);
         
         controles.add(btnReiniciar);
         controles.add(estado);
