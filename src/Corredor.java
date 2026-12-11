@@ -4,11 +4,15 @@ import java.util.concurrent.ThreadLocalRandom;
 public class Corredor {
 
     final String nombre;
-    final Color color;
+    Color color;
     int x;
 
     private final Velocidad normal = new VelocidadNormal();
     private Velocidad velocidad = normal;
+
+    public void cambiarColor(Color nuevoColor){
+        this.color = nuevoColor;
+    }
 
     public Corredor(String nombre, int x, Color color) {
         this.nombre = nombre;

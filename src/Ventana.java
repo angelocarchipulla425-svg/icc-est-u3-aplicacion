@@ -103,7 +103,14 @@ public class Ventana extends JFrame {
             btnAcelerarTodos.setText(activo ? "Velocidad normal" : "Acelerar todos");
         });
         controles.add(btnAcelerarTodos);
-        
+
+        JButton btnCambiarColor = new JButton("Cambiar color");
+        btnCambiarColor.addActionListener(e -> {
+        pista.cambiarColoresCorredores();
+        lienzo.repaint();
+        });
+
+        controles.add(btnCambiarColor);
         controles.add(btnReiniciar);
         controles.add(estado);
         add(controles, BorderLayout.SOUTH);

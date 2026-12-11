@@ -16,6 +16,11 @@ public class Pista {
     private int secuencia;
 
     private boolean acelerarTodos = false;
+
+    private static final Color[] COLORES = {
+    Color.BLUE, Color.ORANGE, Color.MAGENTA, Color.CYAN, Color.RED, Color.GREEN
+    };
+    private int indiceColor = 0;
     
     // Alterna entre Azul/Amarillo (true) y Rojo/Verde (false) al reiniciar
     private boolean primary = true;
@@ -136,4 +141,11 @@ public class Pista {
         return acelerarTodos;
     }
 
+    public synchronized void cambiarColoresCorredores() {
+    indiceColor = (indiceColor + 1) % COLORES.length;
+    Color nuevoColor = COLORES[indiceColor];
+    for (Corredor corredor : corredores) {
+        corredor.cambiarColor(nuevoColor);
+    }
+}
 }
